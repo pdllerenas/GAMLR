@@ -1,6 +1,7 @@
 #pragma once
 
 #include <chrono>
+#include <netinet/in.h>
 
 /**
  * @brief Aggregated statistics computed from observed forward transit delays.
@@ -33,7 +34,7 @@ struct GammaParameters {
 /**
  * @brief Delay between successive probe packets when sending measurement traffic.
  */
-constexpr std::chrono::microseconds INTER_PACKET_SEPARATION(30000);  // 30 ms
+constexpr std::chrono::microseconds INTER_PACKET_SEPARATION(10000);  // 30 ms
 
 /**
  * @brief Tolerance used to determine whether packet separation is within ideal timing.
@@ -43,7 +44,7 @@ constexpr std::chrono::microseconds IPS_TOLERANCE = (INTER_PACKET_SEPARATION * 1
 /**
  * @brief Lower bound for standard deviation below which the traffic is considered low variance.
  */
-constexpr std::chrono::microseconds M_SEC_LOWERBOUND(10000); // 10 ms
+constexpr std::chrono::microseconds M_SEC_LOWERBOUND(1000); // 1 ms
 
 /**
  * @brief Number of packets exchanged during the clock offset estimation run.
@@ -51,3 +52,15 @@ constexpr std::chrono::microseconds M_SEC_LOWERBOUND(10000); // 10 ms
 constexpr size_t NUM_PACKETS = 5;
 
 constexpr size_t PACKET_PAIRS = 10;
+
+struct PacketHeader {
+		uint32_t train_id;
+    uint32_t seq_num;
+    uint64_t send_timestamp_us; // Sender's timestamp in microseconds
+};
+
+const int K_TRAIN_LENGTH = 40;
+const int PAYLOAD_SIZE = 1400; 
+const int HEADER_SIZE = sizeof(PacketHeader);
+const int DATA_SIZE = PAYLOAD_SIZE - HEADER_SIZE;
+
