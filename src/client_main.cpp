@@ -27,20 +27,18 @@ uint64_t GetCurrentTimeClient() {
 
 int main(int argc, char **argv) {
   if (argc < 3) {
-    std::cerr << "Usage: ./delay_client <Server_IP> <Port> [Packet Size] [Num "
-                 "Packets]\n";
+    std::cerr << "Usage: ./delay_client <Server_IP> <Port> [Packet Size]\n";
     return EXIT_FAILURE;
   }
 
   std::string ip = argv[1];
   uint16_t port = static_cast<uint16_t>(std::stoi(argv[2]));
   size_t packet_size = (argc >= 4) ? std::stoul(argv[3]) : 48;
-  size_t num_packets = (argc >= 5) ? std::stoul(argv[4]) : 5;
 
   try {
     std::cout << "Connecting to Server at " << ip << ":" << port << "...\n";
     UDPClient client(ip, port);
-    ClockEstimator estimator(client, packet_size, num_packets);
+    ClockEstimator estimator(client, packet_size);
 
     std::cout << "Client time: " << GetCurrentTimeClient() << "\n";
     std::cout << "Probing forward path...\n";
@@ -68,19 +66,21 @@ int main(int argc, char **argv) {
 
     double collaborative_offset = (server_offset - local_offset) / 2.0;
     std::ofstream logger("experiment.log", std::ios::app);
-    if (logger.is_open()) {
-      logger << (local_offset + collaborative_offset) << "ms" << '\n';
-      logger.close();
-    } else {
-      std::cerr << "Error: could not log values.\n";
-    }
+    logger << (local_offset + collaborative_offset) << ',';
 
     std::cout << "-----------------------------------\n";
     std::cout << "Adjusted OWD:\n";
     for (size_t i = 0; i < ftt.size(); i++) {
       std::cout << "OWD[" << i << "] = " << ftt[i] + collaborative_offset
                 << '\n';
+      logger << (ftt[i] + collaborative_offset);
+      if (i == ftt.size() - 1) {
+        logger << '\n';
+      } else {
+        logger << ',';
+      }
     }
+    logger.close();
 
     std::cout << "-----------------------------------\n";
     std::cout << "Local Offset:  " << local_offset << " ms\n";
